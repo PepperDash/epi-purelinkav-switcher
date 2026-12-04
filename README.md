@@ -7,6 +7,12 @@ This repo contains a plugin for use with [PepperDash Essentials](https://github.
 
 The Pure Link Plugin provides device control utilizing the configuration object defined in this document.
 
+## Minimum Essentials Framework Versions
+
+- 3.3.1 (Essentials v3, .NET 8, 4-Series processors only)
+
+Version 2.0.0 and later of this plugin target Essentials v3 and 4-Series processors. 3-Series support (Essentials 1.x, .NET 3.5) ended with 1.1.1. The device type names (`pureLink`, `mediaAxis`), configuration properties and bridge join map are unchanged from 1.1.1, so existing configurations and SIMPL programs load without changes.
+
 ## Disclaimer
 
 This EPI was built and tested with a Pure-Link Media Axis-20 (20x20) switcher using TCP/IP as the control method. This EPI was only designed for TCP/IP Crestron integration (RS-232/serial control not tested nor suggested). The EPI handles two forms of API calls using the configuration 'Model' object detailed below. **The SIMPL Windows bridge analog video and audio request signals must use the value of '999' to trigger a route to clear as the value of 0 is not evaluated.** See details below regarding development environment.
@@ -254,13 +260,13 @@ Model analog value 1 = 3 character input & output. Example *255CI001O002<br>
 | Hardware                    | Firmware                                 | 
 |-----------------------------|------------------------------------------|
 | Pure Link Media Axis MAX-20 | Firmware: MAX-020-V1.12                  |
-| Crestron CP3                | Firmware: 1.603.4242.36971 (Aug 13 2020) |
+| Crestron CP3 (1.x builds)   | Firmware: 1.603.4242.36971 (Aug 13 2020) |
 | Private LAN/172.16.0.X      | N/A                                      |
 
 | Software                 | Version        | 
 |--------------------------|----------------|
-| Visual Studio 2008       | 9.0.30729.1 SP |
-| Microsoft .NET Framework | 3.5 SP1        |
+| .NET SDK                 | 8.0 or later (targets `net8`) |
+| PepperDashEssentials     | 3.3.1          |
 | SIMPL Windows            | 4.14.21.00     |
 | SIMPL+ Cross Compiler    | 1.3            | 
 | SIMPL Windows Library    | 508            | 

@@ -1,18 +1,15 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
 using Crestron.SimplSharp;
 using Crestron.SimplSharpPro.DeviceSupport;
 using Crestron.SimplSharpPro.Diagnostics;
 using PepperDash.Core;
+using PepperDash.Core.Logging;
 using PepperDash.Essentials.Core;
 using PepperDash.Essentials.Core.Bridges;
 using PepperDash.Essentials.Core.Queues;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
     /// <summary>
     /// Plugin device
@@ -28,7 +25,7 @@ namespace PureLinkPlugin
 
     public class PureLinkDevice : EssentialsBridgeableDevice, IOnline, ICommunicationMonitor
     {
-        private readonly PureLinkConfig _config; // Store the config locally
+        private readonly PureLinkPropertiesConfig _config; // Store the config locally
 
         #region Constants
         
@@ -216,22 +213,22 @@ namespace PureLinkPlugin
         /// <param name="comms">device communication as IBasicCommunication</param>
         /// <see cref="PepperDash.Core.IBasicCommunication"/>
         /// <seealso cref="Crestron.SimplSharp.CrestronSockets.SocketStatus"/>
-        public PureLinkDevice(string key, string name, PureLinkConfig config, IBasicCommunication comms)
+        public PureLinkDevice(string key, string name, PureLinkPropertiesConfig config, IBasicCommunication comms)
             : base(key, name)
         {
-            Debug.Console(1, this, "Constructing new {0} instance", name);
+            this.LogDebug("Constructing new {Name} instance", name);
 
             // TODO [X] Update the constructor as needed for the plugin device being developed
             _config = config;
             if (string.IsNullOrEmpty(_config.DeviceId))
             {
-                Debug.Console(0, this, Debug.ErrorLogLevel.Error, "Config DeviceId value invalid. Setting value to 999.");
+                this.LogError("Config DeviceId value invalid. Setting value to 999.");
                 _config.DeviceId = "999";
             }
 
             if (_config.Model > 1)
             {
-                Debug.Console(0, this, Debug.ErrorLogLevel.Error, "Config Model value invalid. Current value: {0}. Valid values are 0 or 1. Setting value to 0.", _config.Model.ToString());
+                this.LogError("Config Model value invalid. Current value: {Model}. Valid values are 0 or 1. Setting value to 0.", _config.Model);
                 _config.Model = 0;
             }
 
@@ -318,9 +315,7 @@ namespace PureLinkPlugin
                 StartChar,
                 _config.DeviceId);
 
-            Debug.Console(1, this, "Constructing new {0} instance complete", name);
-            Debug.Console(1, new string('*', 80));
-            Debug.Console(1, new string('*', 80));
+            this.LogDebug("Constructing new {Name} instance complete", name);
         }
 
         /// <summary>
@@ -331,7 +326,7 @@ namespace PureLinkPlugin
         /// <returns>
         /// true if device activated successfully.
         /// </returns>
-        public override bool CustomActivate()
+        protected override bool CustomActivate()
         {
             var socket = _comms as ISocketStatus;
             OnlineFeedback = (socket != null) ? ConnectFeedback : _commsMonitor.IsOnlineFeedback;
@@ -352,8 +347,26 @@ namespace PureLinkPlugin
                 _pollTimer.Reset(10000, 30000);
             };
 
-            _commsMonitor.Start();
+            // Start polling once every device (including the COM port / socket device, whose port is
+            // created in its own post-activation action) has activated. Matches 1.1.1-hotfix-15, which
+            // moved all device communications to after the activation phase.
+            DeviceManager.AllDevicesActivated += OnAllDevicesActivated;
+
             return base.CustomActivate();
+        }
+
+        private void OnAllDevicesActivated(object sender, EventArgs args)
+        {
+            DeviceManager.AllDevicesActivated -= OnAllDevicesActivated;
+
+            try
+            {
+                _commsMonitor.Start();
+            }
+            catch (Exception ex)
+            {
+                this.LogError(ex, "Error starting communication monitor: {Message}", ex.Message);
+            }
         }
 
         private int GetSocketStatus()
@@ -370,7 +383,7 @@ namespace PureLinkPlugin
         {
             if (outputs == null)
             {
-                Debug.Console(2, this, "InitializeOutputNames: Outputs null");
+                this.LogDebug("InitializeOutputNames: Outputs null");
                 return;
             }
 
@@ -406,7 +419,7 @@ namespace PureLinkPlugin
         {
             if (inputs == null)
             {
-                Debug.Console(2, this, "Cannot inialize input names, inputs null");
+                this.LogDebug("Cannot initialize input names, inputs null");
                 return;
             }
             foreach (var i in inputs)
@@ -488,8 +501,8 @@ namespace PureLinkPlugin
                 joinMap.SetCustomJoinData(customJoins);
             }
 
-            Debug.Console(1, "Linking to Trilist '{0}'", trilist.ID.ToString("X"));
-            Debug.Console(0, "Linking to Bridge Type {0}", GetType().Name);
+            this.LogDebug("Linking to Trilist '{TrilistId}'", trilist.ID.ToString("X"));
+            this.LogInformation("Linking to Bridge Type {BridgeType}", GetType().Name);
 
             // TODO [X] Implement bridge links as needed
             #region links to bridge
@@ -742,11 +755,11 @@ namespace PureLinkPlugin
         /// <param name="signalType">AudioVideo, Video, or Audio</param>
         public void ExecuteSwitch(uint input, uint output, eRoutingSignalType signalType)
         {
-            Debug.Console(2, this, "ExecuteSwitch({0}, {1}, {2}, {3})", _config.Model.ToString(), input, output, signalType.ToString());
+            this.LogDebug("ExecuteSwitch(Model: {Model}, Input: {Input}, Output: {Output}, SignalType: {SignalType})", _config.Model, input, output, signalType);
 
             if (output > MaxIo || input > MaxIo)
             {
-                Debug.Console(0, this, "ExecuteSwitch IO invalid. Values greater than MaxIo. Output: {0}, Input: {1}, MaxIo: {3}", output, input, MaxIo);
+                this.LogWarning("ExecuteSwitch IO invalid. Values greater than MaxIo. Output: {Output}, Input: {Input}, MaxIo: {MaxIo}", output, input, MaxIo);
                 return;
             }
 

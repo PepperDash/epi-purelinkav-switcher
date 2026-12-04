@@ -2,7 +2,7 @@
 using Newtonsoft.Json;
 using PepperDash.Essentials.Core;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
 	/// <summary>
 	/// Plugin device configuration object
@@ -63,7 +63,7 @@ namespace PureLinkPlugin
 	/// </code>
 	/// </example>
 	[ConfigSnippet("{\"devices\":[{\"key\":\"essentialsPluginKey\",\"name\":\"Essentials Plugin Name\",\"type\":\"essentialsPluginTypeName\",\"group\":\"pluginDevices\",\"properties\":{\"control\":{\"method\":\"PepperDash.Core.eControlMethod\",\"controlPortDevKey\":\"exampleControlPortDevKey\",\"controlPortNumber\":1,\"comParams\":{\"baudRate\":9600,\"dataBits\":8,\"stopBits\":1,\"parity\":\"None\",\"protocol\":\"RS232\",\"hardwareHandshake\":\"None\",\"softwareHandshake\":\"None\"},\"tcpSshProperties\":{\"address\":\"172.22.0.101\",\"port\":22,\"username\":\"admin\",\"password\":\"password\",\"autoReconnect\":true,\"autoReconnectIntervalMs\":10000}},\"pollTimeMs\":30000,\"warningTimeoutMs\":180000,\"errorTimeoutMs\":300000,\"pluginCollection\":{\"item1\":{\"name\":\"Item 1\",\"value\":1},\"item2\":{\"name\":\"Item 2\",\"value\":2}}}}]}")]
-	public class PureLinkConfig
+	public class PureLinkPropertiesConfig
 	{
 		/// <summary>
 		/// JSON control object
@@ -233,7 +233,7 @@ namespace PureLinkPlugin
 		/// If using a collection you must instantiate the collection in the constructor
 		/// to avoid exceptions when reading the configuration file 
 		/// </remarks>
-		public PureLinkConfig()
+		public PureLinkPropertiesConfig()
 		{
             Inputs = new Dictionary<uint, PureLinkEntryConfig>();
             Outputs = new Dictionary<uint, PureLinkEntryConfig>();

@@ -1,6 +1,6 @@
 ﻿using PepperDash.Essentials.Core;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
     /// <summary>
     /// Plugin Bridge Join Maps were ruffly copied from PepperDash.Essentials.Core.Bridges.DmChassisControllerJoinMap 

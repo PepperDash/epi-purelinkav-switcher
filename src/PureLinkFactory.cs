@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using Crestron.SimplSharpPro.UI;
 using PepperDash.Core;
 using PepperDash.Essentials.Core;
 using PepperDash.Essentials.Core.Config;
+using Serilog.Events;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
 	/// <summary>
 	/// Plugin device factory
@@ -36,9 +36,8 @@ namespace PureLinkPlugin
 		/// </example>
 		public PureLinkFactory()
 		{
-			// Set the minimum Essentials Framework Version
-			// TODO [ ] Update the Essentials minimum framework version which this plugin has been tested against
-			MinimumEssentialsFrameworkVersion = "1.9.0";
+			// Set the minimum Essentials Framework Version (numeric core of the PepperDashEssentials package pin)
+			MinimumEssentialsFrameworkVersion = "3.3.1";
 
 			// In the constructor we initialize the list with the typenames that will build an instance of this device
 			// TODO [X] Update the TypeNames for the plugin being developed. Note TypeName is not case sensitive.           
@@ -59,28 +58,25 @@ namespace PureLinkPlugin
 		{
 			try
 			{
-				Debug.Console(0, new string('*', 80));
-				Debug.Console(0, new string('*', 80));
-				Debug.Console(0, "[{0}] Factory Attempting to create new device from type: {1}", dc.Key, dc.Type);				
-				
+				Debug.LogMessage(LogEventLevel.Debug, "[{Key}] Factory attempting to create new device from type: {Type}", dc.Key, dc.Type);
+
 				// get the plugin device properties configuration object & check for null 
-				var propertiesConfig = dc.Properties.ToObject<PureLinkConfig>();
+				var propertiesConfig = dc.Properties.ToObject<PureLinkPropertiesConfig>();
 				if (propertiesConfig == null)
 				{
-					Debug.Console(0, "[{0}] Factory: failed to read properties config for {1}", dc.Key, dc.Name);
+					Debug.LogMessage(LogEventLevel.Error, "[{Key}] Factory: failed to read properties config for {Name}", dc.Key, dc.Name);
 					return null;
-				}						
+				}
 
-				// TODO [X] If your device is using a PepperDash.Core.eControlMethod supported enum, the snippet below will support standard comm methods
-				// build the plugin device comms (for all other comms methods) & check for null			
+				// build the plugin device comms & check for null
 				var comms = CommFactory.CreateCommForDevice(dc);
 				if (comms != null) return new PureLinkDevice(dc.Key, dc.Name, propertiesConfig, comms);
-				Debug.Console(0, "[{0}] Factory: failed to create comm for {1}", dc.Key, dc.Name);
+				Debug.LogMessage(LogEventLevel.Error, "[{Key}] Factory: failed to create comm for {Name}", dc.Key, dc.Name);
 				return null;
 			}
 			catch (Exception ex)
 			{
-				Debug.Console(0, "[{0}] Factory BuildDevice Exception: {1}", dc.Key, ex);
+				Debug.LogError(ex, "[{Key}] Factory BuildDevice exception: {Message}", dc.Key, ex.Message);
 				return null;
 			}
 		}

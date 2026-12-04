@@ -1,7 +1,8 @@
 using System;
 using PepperDash.Core;
+using PepperDash.Core.Logging;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
     public class PurelinkResponseProcessor 
     {
@@ -22,7 +23,7 @@ namespace PureLinkPlugin
 
             try
             {
-                Debug.Console(2, _pureLinkDevice, "Processing response : {0}", response);
+                _pureLinkDevice.LogDebug("Processing response : {Response}", response);
 
                 if (response.Contains("VERSION"))
                     return;
@@ -57,30 +58,21 @@ namespace PureLinkPlugin
                     return;
                 }
 
-                Debug.Console(2, _pureLinkDevice, "Not sure what to do with this {0}", response);
+                _pureLinkDevice.LogDebug("Unhandled response: {Response}", response);
             }
             catch (FormatException ex)
             {
-                Debug.Console(0,
-                    _pureLinkDevice,
-                    Debug.ErrorLogLevel.Notice,
-                    "Caught an error processing the response:{0} {1}{2}",
+                _pureLinkDevice.LogWarning("Caught an error processing the response: {Response} {Message} {InnerException}",
                     response, ex.Message, ex.InnerException);
             }
             catch (IndexOutOfRangeException ex)
             {
-                Debug.Console(0,
-                    _pureLinkDevice,
-                    Debug.ErrorLogLevel.Notice,
-                    "Caught an error processing the response:{0} {1}{2}",
+                _pureLinkDevice.LogWarning("Caught an error processing the response: {Response} {Message} {InnerException}",
                     response, ex.Message, ex.InnerException);
             }
             catch (Exception ex)
             {
-                Debug.Console(0,
-                    _pureLinkDevice,
-                    Debug.ErrorLogLevel.Notice,
-                    "Caught an error processing the response:{0} {1}{2}",
+                _pureLinkDevice.LogWarning("Caught an error processing the response: {Response} {Message} {InnerException}",
                     response, ex.Message, ex.InnerException);
             }
         }
@@ -174,13 +166,13 @@ namespace PureLinkPlugin
             data = data.ToLower();
             if (data.ToLower().Contains("command code error"))
             {
-                Debug.Console(0, _pureLinkDevice, Debug.ErrorLogLevel.Error, "ProcessResponse: Command Code Error");
+                _pureLinkDevice.LogError("ProcessResponse: Command Code Error");
                 return true;
             }
 
             if (data.ToLower().Contains("router id error"))
             {
-                Debug.Console(0, _pureLinkDevice, Debug.ErrorLogLevel.Error, "ProcessResponse: Router ID Error");
+                _pureLinkDevice.LogError("ProcessResponse: Router ID Error");
                 return true;
             }
 
