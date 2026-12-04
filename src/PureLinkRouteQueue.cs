@@ -5,7 +5,7 @@ using Crestron.SimplSharp;
 using PepperDash.Core;
 using PepperDash.Essentials.Core.Queues;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
     /// <summary>
     /// 

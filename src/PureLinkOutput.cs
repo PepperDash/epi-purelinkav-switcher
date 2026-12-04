@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using PepperDash.Core;
+using PepperDash.Core.Logging;
 using PepperDash.Essentials.Core;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
     /// <summary>
     /// Class representing an output on a Purelink switch
@@ -55,9 +56,9 @@ namespace PureLinkPlugin
             CurrentlyRoutedVideoValue.OutputChange += (sender, args) => CurrentlyRouteVideoName.FireUpdate();
 
             CurrentlyRoutedVideoValue.OutputChange +=
-                (sender, args) => Debug.Console(1, this, "Video Routed Value Update : '{0}'", args.IntValue);
+                (sender, args) => this.LogDebug("Video Routed Value Update : '{Value}'", args.IntValue);
             CurrentlyRouteVideoName.OutputChange +=
-                (sender, args) => Debug.Console(1, this, "Video Routed Name Update : '{0}'", args.StringValue);
+                (sender, args) => this.LogDebug("Video Routed Name Update : '{Name}'", args.StringValue);
 
             CurrentlyRoutedAudioValue = new IntFeedback(key + "-CurrentAudioValue", 
                 () => _currentlyRoutedAudio == 0 ? 999 : _currentlyRoutedAudio);
@@ -74,9 +75,9 @@ namespace PureLinkPlugin
             CurrentlyRoutedAudioValue.OutputChange += (sender, args) => CurrentlyRouteAudioName.FireUpdate();
 
             CurrentlyRoutedAudioValue.OutputChange +=
-                 (sender, args) => Debug.Console(1, this, "Audio Routed Value Update : '{0}'", args.IntValue);
+                 (sender, args) => this.LogDebug("Audio Routed Value Update : '{Value}'", args.IntValue);
             CurrentlyRouteAudioName.OutputChange +=
-                (sender, args) => Debug.Console(1, this, "Audio Routed Name Update : '{0}'", args.StringValue);
+                (sender, args) => this.LogDebug("Audio Routed Name Update : '{Name}'", args.StringValue);
         }
 
         /// <summary>
@@ -287,7 +288,7 @@ namespace PureLinkPlugin
             if (input == 0)
                 return;
 
-            Debug.Console(1, this, "Requesting new Audio route : {0}", input);
+            this.LogDebug("Requesting new Audio route : {Input}", input);
             _requestedRoutedAudio = input;
         }
 
@@ -300,7 +301,7 @@ namespace PureLinkPlugin
             if (input == 0)
                 return;
 
-            Debug.Console(1, this, "Requesting new video route : {0}", input);
+            this.LogDebug("Requesting new video route : {Input}", input);
             _requestedRoutedVideo = input;
         }
 

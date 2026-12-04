@@ -3,7 +3,7 @@ using System.Text;
 using PepperDash.Core;
 using PepperDash.Essentials.Core.Queues;
 
-namespace PureLinkPlugin
+namespace PepperDash.Essentials.Plugins
 {
     /// <summary>
     /// Queue Message for sending messages to the PureLink Switcher
