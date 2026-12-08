@@ -37,7 +37,7 @@ namespace PepperDash.Essentials.Plugins
 		public PureLinkFactory()
 		{
 			// Set the minimum Essentials Framework Version (numeric core of the PepperDashEssentials package pin)
-			MinimumEssentialsFrameworkVersion = "3.3.1";
+			MinimumEssentialsFrameworkVersion = "2.43.2";
 
 			// In the constructor we initialize the list with the typenames that will build an instance of this device
 			// TODO [X] Update the TypeNames for the plugin being developed. Note TypeName is not case sensitive.           
