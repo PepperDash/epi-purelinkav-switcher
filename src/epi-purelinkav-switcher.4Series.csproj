@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <ProjectType>ProgramLibrary</ProjectType>
-    <TargetFramework>net8</TargetFramework>
+    <TargetFramework>net472</TargetFramework>
     <RootNamespace>PepperDash.Essentials.Plugins</RootNamespace>
     <AssemblyName>PepperDash.Essentials.Plugins.PureLinkAv.Switcher</AssemblyName>
     <Configurations>Debug;Release</Configurations>
@@ -22,13 +22,10 @@
     <PackageReference Include="Crestron.SimplSharp.SDK.ProgramLibrary" Version="2.21.274">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4">
-      <ExcludeAssets>runtime</ExcludeAssets>
-    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="PepperDashEssentials" Version="3.3.1">
+    <PackageReference Include="PepperDashEssentials" Version="2.43.2">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>

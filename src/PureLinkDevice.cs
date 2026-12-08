@@ -326,7 +326,7 @@ namespace PepperDash.Essentials.Plugins
         /// <returns>
         /// true if device activated successfully.
         /// </returns>
-        protected override bool CustomActivate()
+        public override bool CustomActivate()
         {
             var socket = _comms as ISocketStatus;
             OnlineFeedback = (socket != null) ? ConnectFeedback : _commsMonitor.IsOnlineFeedback;
